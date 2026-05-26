@@ -1,0 +1,94 @@
+#menuList{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.menu-card{
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    transition: 0.3s;
+}
+
+.menu-card:hover{
+    transform: translateY(-5px);
+}
+
+.food-image{
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.menu-info{
+    padding: 15px 0;
+}
+
+.menu-info h3{
+    font-size: 22px;
+    color: #1a1a1a;
+}
+
+.description{
+    color: #666;
+    margin-top: 8px;
+}
+
+.price{
+    font-size: 22px;
+    font-weight: bold;
+    color: #ff5722;
+}
+
+.category{
+    background: #fff3e0;
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-top: 10px;
+}
+
+.admin-btns{
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.edit-btn,
+.delete-btn{
+    flex: 1;
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.edit-btn{
+    background: #2196f3;
+}
+
+.delete-btn{
+    background: #f44336;
+}
+
+body.dark-mode .menu-card{
+    background: #1e1e1e;
+    color: white;
+}
+
+body.dark-mode .menu-info h3{
+    color: white;
+}
+
+body.dark-mode .description{
+    color: #ccc;
+}
+
+body.dark-mode .category{
+    background: #333;
+    color: white;
+}

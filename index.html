@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Restaurant Menu</title>
+    
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    
+    <div id="toast"></div>
+    <div class="navbar">
+
+    <button onclick="toggleDarkMode()" class="theme-toggle">
+    <span class="toggle-circle">☀️</span>
+</button>
+
+
+    <a href="myorders.html">My Orders</a>
+    <a href="cart.html" class="cart-link">
+
+    Cart
+    <span id="cart-count">0</span>
+</a>
+    <a href="login.html">Admin</a>
+
+
+    
+
+</div>
+
+   
+
+<div class="menu-header">
+
+    <h1>Menu</h1>
+
+    <input 
+        type="text" 
+        id="searchInput" 
+        placeholder="Search food..."
+        onkeyup="filterMenu()"
+    >
+
+</div>
+
+<div id="menu"></div>
+
+
+<script>
+let selectedCategory = "All";
+let cart = [];
+let menuData = [];
+
+// Load cart
+function loadCart() {
+    let stored = localStorage.getItem("cart");
+    if (stored) {
+        cart = JSON.parse(stored);
+        
+    }
+   
+updateMenuQty();
+updateCartCount();
+}
+
+// Add to cart (FIXED)
+function addToCart(id) {
+    
+    let item = menuData.find(m => m.id == id);
+    if (!item) {
+        alert("Item not found!");
+        return;
+    }
+     let existingItem = cart.find(c => c.id == id);
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({ ...item, quantity: 1 }); 
+    }
+    
+    localStorage.setItem("cart", JSON.stringify(cart));
+    
+    updateMenuQty();
+    updateCartCount();
+    
+}
+
+// Display cart
+function displayCart() {
+    if (cart.length === 0) {
+    document.getElementById("cart").innerHTML = "<h3>Cart is empty</h3>";
+    return;
+}
+    let output = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+    let itemTotal = item.Price * item.quantity;
+
+    total += itemTotal;
+    output += `
+        <div>
+            ${item.Name} - ₹${item.Price}*${item.quantity}=₹${itemTotal}
+            <button onclick="increaseQty(${index})">➕</button>
+            <button onclick="decreaseQty(${index})">➖</button>
+            <button onclick="removeItem(${index})">❌</button>
+        </div>
+    `;
+});
+
+    output += `<h3>Total: ₹${total}</h3>`;
+    document.getElementById("cart").innerHTML = output;
+}
+function clearCart() {
+    console.log("Clearing cart..."); // debug
+
+    cart = [];
+    localStorage.removeItem("cart");
+    displayCart();
+}
+function removeItem(index) {
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    displayCart();
+    updateMenuQty();
+}
+function increaseQty(index) {
+    cart[index].quantity += 1;
+    localStorage.setItem("cart", JSON.stringify(cart));
+    displayCart();
+    updateMenuQty();
+}
+
+function decreaseQty(index) {
+    if (cart[index].quantity > 1) {
+        cart[index].quantity -= 1;
+    } else {
+        cart.splice(index, 1); // remove if 0
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    displayCart();
+    updateMenuQty();
+}
+function updateMenuQty() {
+    menuData.forEach(item => {
+        let cartItem = cart.find(c => c.id == item.id);
+        let qty = cartItem ? cartItem.quantity : 0;
+
+        let span = document.getElementById(`qty-${item.id}`);
+        if (span) {
+            span.innerText = qty;
+        }
+    });
+}
+function decreaseFromMenu(id) {
+    let index = cart.findIndex(c => c.id == id);
+
+    if (index !== -1) {
+        if (cart[index].quantity > 1) {
+            cart[index].quantity -= 1;
+        } else {
+            cart.splice(index, 1); // remove item
+        }
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateMenuQty();
+    updateCartCount();
+}
+
+function placeOrder() {
+
+    if (cart.length === 0) {
+        alert("Cart is empty!");
+        return;
+    }
+
+    let order = {
+        customerName: "Vishal", // optional but recommended
+        status: "NEW",
+        items: cart.map(i => ({
+            Name: i.Name,
+            Price: i.Price,
+            quantity: i.quantity
+        }))
+    };
+
+    console.log("Sending:", order); // 🔥 must check
+
+    fetch("http://localhost:8080/order", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(order)
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error("Failed to place order");
+        }
+        return res.json();
+    })
+    .then(data => {
+        console.log("Saved:", data);
+        alert("Order placed!");
+
+        cart = [];
+        localStorage.removeItem("cart");
+        displayCart();
+        updateMenuQty();
+    })
+    .catch(err => {
+        console.error("ERROR:", err);
+        alert("Order failed!");
+    });
+}
+
+// Fetch menu
+fetch("http://localhost:8080/menu")
+.then(res => res.json())
+.then(data => {
+    menuData = data; // important
+
+    console.log("MENU DATA:", menuData); // debug
+
+    renderMenu(menuData);
+    loadCart();
+});
+
+
+function loadMyOrders() {
+
+    fetch("http://localhost:8080/order")
+    .then(res => res.json())
+    .then(data => {
+
+        let myOrders = data.filter(order =>
+            order.customerName === "Vishal"
+        );
+
+        let output = "";
+
+        if(myOrders.length === 0) {
+            output = "<h3>No Orders Found</h3>";
+        }
+
+        myOrders.forEach(order => {
+
+            let total = 0;
+
+            output += `
+                <div style="
+                    border:1px solid black;
+                    margin:10px;
+                    padding:10px;
+                ">
+                    <h3>Order ID: ${order.id}</h3>
+
+                    <p>Status:
+                        <b>${order.status}</b>
+                    </p>
+            `;
+
+            order.items.forEach(item => {
+
+                let itemTotal =
+                    item.Price * item.quantity;
+
+                total += itemTotal;
+
+                output += `
+                    <p>
+                        ${item.Name}
+                        x ${item.quantity}
+                        = ₹${itemTotal}
+                    </p>
+                `;
+            });
+
+            output += `
+                    <h4>Total: ₹${total}</h4>
+                </div>
+            `;
+        });
+
+        document.getElementById("myOrders").innerHTML = output;
+    });
+}
+function updateCartCount() {
+
+    let totalQty = 0;
+
+    cart.forEach(item => {
+        totalQty += item.quantity;
+    });
+
+    document.getElementById("cart-count").innerText =
+        totalQty;
+}
+function renderMenu(items) {
+    let output = "";
+
+    items.forEach(item => {
+        output += `
+            <div class="menu-card">
+                <img src="${item.image}" class="food-image">
+
+                <h3>${item.Name}</h3>
+                <div class="price">₹${item.Price}</div>
+
+                <div class="qty-control">
+                    <button class="qty-btn" onclick="decreaseFromMenu(${item.id})">➖</button>
+                    <span class="qty-num" id="qty-${item.id}">0</span>
+                    <button class="qty-btn" onclick="addToCart(${item.id})">➕</button>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById("menu").innerHTML = output;
+    updateMenuQty();
+}
+function setCategory(category) {
+    selectedCategory = category;
+    filterMenu();
+}
+function filterMenu() {
+    let searchText = document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase();
+
+    let filteredItems = menuData.filter(item => {
+        let itemName = item.Name.toLowerCase();
+        let itemCategory = item.category ? item.category : "";
+
+        let matchSearch = itemName.includes(searchText);
+
+        let matchCategory =
+            selectedCategory === "All" ||
+            itemCategory.toLowerCase() === selectedCategory.toLowerCase();
+
+        return matchSearch && matchCategory;
+    });
+
+    renderMenu(filteredItems);
+}
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+    } else {
+        localStorage.setItem("theme", "light");
+    }
+}
+
+window.onload = function () {
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+};
+
+
+</script>
+
+</body>
+</html>

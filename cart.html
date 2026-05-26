@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cart</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="cart.css">
+</head>
+<body>
+    <div id="toast"></div>
+
+<div class="navbar">
+    <a href="index.html">Menu</a>
+    <a href="myorders.html">My Orders</a>
+</div>
+
+<h1>My Cart</h1>
+<div class="customer-form">
+    <input 
+    type="text" 
+    id="customerName" 
+    placeholder="Enter Your Name"
+>
+
+    <input 
+        type="number" 
+        id="tableNumber" 
+        placeholder="Enter Table Number"
+    >
+
+    <input 
+        type="tel" 
+        id="phoneNumber" 
+        placeholder="Enter Phone Number"
+    >
+
+</div>
+<div id="cart"></div>
+
+<div class="cart-buttons">
+
+    <button class="place-btn" onclick="placeOrder()">
+        Place Order
+    </button>
+
+    <button class="clear-btn" onclick="clearCart()">
+        Clear Cart
+    </button>
+
+</div>
+
+<script>
+   
+
+function showToast(message) {
+    let toast = document.getElementById("toast");
+
+    toast.innerText = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+} 
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+function displayCart() {
+
+    if(cart.length === 0) {
+        document.getElementById("cart").innerHTML =
+            "<h3>Cart is empty</h3>";
+        return;
+    }
+
+    let output = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+
+        let itemTotal = item.Price * item.quantity;
+
+        total += itemTotal;
+
+      output += `
+    <div class="cart-card">
+
+        <img src="${item.image}" class="cart-image">
+
+        <div class="cart-info">
+            <h3>${item.Name}</h3>
+            <p>Price: ₹${item.Price}</p>
+            <p>Quantity: ${item.quantity}</p>
+            <h4>Total: ₹${itemTotal}</h4>
+        </div>
+
+        <div class="cart-actions">
+            <button onclick="increaseQty(${index})">➕</button>
+            <button onclick="decreaseQty(${index})">➖</button>
+            <button onclick="removeItem(${index})">❌</button>
+        </div>
+
+    </div>
+`;  
+    });
+
+    output += `
+    <div class="cart-total">
+        Grand Total: ₹${total}
+    </div>
+`;
+
+    document.getElementById("cart").innerHTML = output;
+}
+
+function increaseQty(index) {
+    cart[index].quantity += 1;
+localStorage.setItem("cart", JSON.stringify(cart));
+
+    displayCart();
+}
+
+function decreaseQty(index) {
+
+    if(cart[index].quantity > 1) {
+        cart[index].quantity -= 1;
+    } else {
+        cart.splice(index, 1);
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    displayCart();
+}
+
+function removeItem(index) {
+
+    cart.splice(index, 1);
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    displayCart();
+}
+
+function clearCart() {
+
+    cart = [];
+
+    localStorage.removeItem("cart");
+
+    displayCart();
+    showToast("Cart cleared!");
+}
+
+function placeOrder() {
+
+    if(cart.length === 0) {
+        showToast("Cart is empty!");
+        return;
+    }
+    let customerName =
+    document.getElementById("customerName").value;
+    let tableNumber = document.getElementById("tableNumber").value;
+    let phoneNumber = document.getElementById("phoneNumber").value;
+
+if(customerName === "" ||
+   tableNumber === "" ||
+   phoneNumber === "") {
+            showToast("Please enter name, table number and phone number");
+        return;
+    }
+
+
+
+if(phoneNumber.length !== 10) {
+    showToast("Phone number must be 10 digits");
+    return;
+}
+
+    let order = {
+        customerName: customerName,
+        tableNumber: tableNumber,
+        phoneNumber: phoneNumber,
+        status: "NEW",
+        items: cart.map(i => ({
+            Name: i.Name,
+            Price: i.Price,
+            quantity: i.quantity
+        }))
+    };
+
+    fetch("http://localhost:8080/order", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(order)
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        showToast("Order placed successfully!");
+        localStorage.setItem("customerPhone", phoneNumber);
+         cart = [];
+
+        localStorage.removeItem("cart");
+
+        displayCart();
+    })
+    .catch(err => {
+        console.error(err);
+        showToast("Order failed!");
+    });
+}
+
+
+displayCart();
+
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+    } else {
+        localStorage.setItem("theme", "light");
+    }
+}
+
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark-mode");
+}
+
+</script>
+
+</body>
+</html>

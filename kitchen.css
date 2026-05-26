@@ -1,0 +1,82 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f3f4f6;
+}
+
+.kitchen-header {
+    background: #111827;
+    color: white;
+    padding: 22px;
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+#kitchenOrders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    padding: 24px;
+}
+
+.kitchen-card {
+    background: white;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.kitchen-card h2 {
+    margin-bottom: 10px;
+    color: #111827;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+.NEW {
+    background: #facc15;
+    color: #111;
+}
+
+.PREPARING {
+    background: #38bdf8;
+    color: white;
+}
+
+.item {
+    background: #f9fafb;
+    padding: 10px;
+    border-radius: 12px;
+    margin: 8px 0;
+    font-size: 17px;
+}
+
+.kitchen-btn {
+    width: 100%;
+    border: none;
+    padding: 14px;
+    margin-top: 14px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #111827;
+    color: white;
+}
+
+.kitchen-btn:hover {
+    background: #374151;
+}

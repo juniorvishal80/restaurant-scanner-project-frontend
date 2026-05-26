@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="myorders.css"> 
+</head>
+<body>
+   
+<div class="navbar">
+
+    <a href="index.html">Menu</a>
+
+</div>
+
+    
+
+<h1>My Orders</h1>
+
+<div id="myOrders"></div>
+
+<script>
+    function getTimeline(status) {
+    let steps = ["NEW", "PREPARING", "READY", "DELIVERED"];
+    let currentIndex = steps.indexOf(status);
+
+    let timeline = `<div class="timeline">`;
+
+    steps.forEach((step, index) => {
+        let className = "step";
+
+        if(index < currentIndex) {
+            className += " completed";
+        } else if(index === currentIndex) {
+            className += " active";
+        }
+
+        timeline += `<span class="${className}">${step}</span>`;
+    });
+
+    timeline += `</div>`;
+
+    return timeline;
+}
+
+function loadMyOrders() {
+
+    fetch("http://localhost:8080/order")
+    .then(res => res.json())
+    .then(data => {
+
+        let customerPhone = localStorage.getItem("customerPhone");
+
+let myOrders = data
+    .filter(order => order.phoneNumber === customerPhone)
+    .sort((a, b) => b.id - a.id);
+
+
+        let output = "";
+
+        if(myOrders.length === 0) {
+            output = "<h3>No Orders Found</h3>";
+        }
+
+        myOrders.forEach(order => {
+
+            let total = 0;
+
+            output += `
+                <div style="
+                    border:1px solid black;
+                    margin:10px;
+                    padding:10px;
+                ">
+                    <h3>Order ID: ${order.id}</h3>
+
+                    <p>Status:
+                        <b>${order.status}</b>
+                    </p>
+                    ${getTimeline(order.status)}
+            `;
+
+            order.items.forEach(item => {
+
+                let itemTotal =
+                    item.Price * item.quantity;
+
+                total += itemTotal;
+
+                output += `
+                    <p>
+                        ${item.Name}
+                        x ${item.quantity}
+                        = ₹${itemTotal}
+                    </p>
+                `;
+            });
+
+            output += `
+                    <h4>Total: ₹${total}</h4>
+                    <button onclick="downloadBill(${order.id})">
+                    Download Bill
+                    </button>
+                </div>
+            `;
+        });
+
+        document.getElementById("myOrders").innerHTML = output;
+    });
+}
+
+loadMyOrders();
+
+
+setInterval(() => {
+    loadMyOrders();
+}, 3000);
+
+ function downloadBill(orderId) {
+    window.open(`invoice.html?orderId=${orderId}`, "_blank");
+}
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+    } else {
+        localStorage.setItem("theme", "light");
+    }
+}
+
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark-mode");
+}  
+</script>    
+</body>
+</html>

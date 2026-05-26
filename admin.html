@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Orders</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="admin.css">
+        <script>
+        if (localStorage.getItem("adminLoggedIn") !== "true") {
+            window.location.href = "admin-login.html";
+        }
+    </script>
+
+</head>
+
+<body>
+    <div class="navbar">
+        <a href="kitchen.html">
+    <button class="manage-menu-btn">👨‍🍳 Kitchen Panel</button>
+</a>
+
+    <a href="admin-menu.html" class="manage-menu-link">
+        <button class="manage-menu-btn">🍔 Manage Menu</button>
+    </a>
+
+    <div class="theme-toggle" onclick="toggleDarkMode()">
+        <div class="toggle-circle">
+            ☀️
+        </div>
+    </div>
+
+    <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
+
+</div>
+    
+
+   <audio id="orderSound" src="notification.mp3"></audio> 
+
+
+
+<h1>All Orders</h1>
+<a href="admin-menu.html">
+    
+</a>
+
+<div class="dashboard-cards">
+
+    <div class="dashboard-card" onclick="filterOrders('ALL')">
+        <div>
+            <h3>Total Orders</h3>
+            <p id="totalOrders">0</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card" onclick="filterOrders('NEW')">
+        <div>
+            <h3>New Orders</h3>
+            <p id="newOrders">0</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card" onclick="filterOrders('DELIVERED')">
+        <div>
+            <h3>Delivered</h3>
+            <p id="deliveredOrders">0</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="card-icon revenue-icon">₹</div>
+        <div>
+            <h3>Total Revenue</h3>
+            <p id="totalRevenue">₹0</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card" onclick="filterOrders('PENDING')">
+        <div class="card-icon pending-icon">⏳</div>
+        <div>
+            <h3>Pending Orders</h3>
+            <p id="pendingOrders">0</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="card-icon top-icon">🍕</div>
+        <div>
+            <h3>Top Selling Item</h3>
+            <p id="topItem">-</p>
+        </div>
+    </div>
+
+</div>
+
+
+
+
+<h2 id="filterTitle">All Orders</h2>
+
+<div id="orders"></div>
+
+
+  <script>  
+if(localStorage.getItem("adminLoggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+  
+function logoutAdmin() {
+    localStorage.removeItem("adminLoggedIn");
+    window.location.href = "admin-login.html";
+}
+</script>
+
+<script src="admin.js"></script>
+
+
+
+</body>
+</html>

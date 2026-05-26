@@ -1,0 +1,145 @@
+/* MENU GRID */
+#menu{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+/* MENU CARD */
+.menu-card{
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    transition: 0.3s;
+}
+
+.menu-card:hover{
+    transform: translateY(-5px);
+}
+
+/* FOOD IMAGE */
+.food-image{
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+/* MENU TEXT */
+.menu-card h3{
+    font-size: 22px;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+}
+
+.description{
+    color: #666;
+    margin-top: 8px;
+}
+
+.price{
+    font-size: 22px;
+    font-weight: bold;
+    color: #ff5722;
+    margin-top: 10px;
+}
+
+.category{
+    background: #fff3e0;
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+/* SEARCH + FILTER */
+.top-controls{
+    padding: 1rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+#searchInput{
+    width: 280px;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    outline: none;
+}
+
+.filter-section button{
+    padding: 10px 16px;
+    background: #1a1a1a;
+    color: white;
+    border-radius: 8px;
+}
+
+.filter-section button:hover{
+    background: #b07d3a;
+}
+
+/* QUANTITY */
+.qty-control{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.qty-btn{
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #f0ebe0;
+    font-size: 18px;
+}
+
+.qty-btn:hover{
+    background: #e8c97e;
+}
+
+/* CART LINK */
+.cart-link{
+    color: white !important;
+    text-decoration: none;
+    font-size: 16px;
+    margin-left: auto;
+}
+
+#cart-count{
+    background: #e8c97e;
+    color: #1a1a1a;
+    padding: 2px 8px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: 5px;
+}
+
+/* DARK MODE */
+body.dark-mode .menu-card{
+    background: #1e1e1e;
+    color: white;
+}
+
+body.dark-mode .menu-card h3{
+    color: white;
+}
+
+body.dark-mode .description{
+    color: #cccccc;
+}
+
+body.dark-mode .category{
+    background: #333;
+    color: white;
+}

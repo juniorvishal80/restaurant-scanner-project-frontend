@@ -1,0 +1,72 @@
+#myOrders{
+    padding: 20px 35px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 22px;
+}
+
+.order-card{
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+}
+
+.order-card h3{
+    margin-bottom: 10px;
+}
+
+.order-card p{
+    margin: 8px 0;
+}
+
+/* TIMELINE */
+.timeline{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 15px 0;
+    flex-wrap: wrap;
+}
+
+.step{
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #ddd;
+    color: #555;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.step.active{
+    background: #1f8b4c;
+    color: white;
+}
+
+.step.completed{
+    background: #e8c97e;
+    color: #1a1a1a;
+}
+
+/* BILL BUTTON */
+.order-card button{
+    margin-top: 12px;
+    padding: 10px 16px;
+    background: #111;
+    color: white;
+    border-radius: 10px;
+}
+
+/* DARK MODE */
+body.dark-mode .order-card{
+    background: #1e1e1e;
+    color: white;
+}
+
+@media(max-width: 750px){
+
+    #myOrders{
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+}

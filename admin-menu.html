@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Menu Management</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="admin-menu.css">
+    <script>
+    if (localStorage.getItem("adminLoggedIn") !== "true") {
+    window.location.href = "admin-login.html";
+}
+</script>
+</head>
+<button onclick="toggleDarkMode()" class="theme-toggle">
+    <span class="toggle-circle">☀️</span>
+</button>
+<div class="navbar">
+    <a href="admin.html">Orders</a>
+    <a href="index.html">Customer View</a>
+</div>
+
+<h1>Manage Menu</h1>
+
+<!-- Add Menu Form -->
+<div class="form-box">
+
+    <input type="text" id="name" placeholder="Food Name">
+
+    <input type="text" id="description" placeholder="Description">
+
+    <input type="number" id="price" placeholder="Price">
+
+    <input type="text" id="image" placeholder="Image URL">
+
+    <input type="text" id="category" placeholder="Category">
+
+    <button onclick="addMenuItem()">Add Item</button>
+
+</div>
+
+<hr>
+
+<!-- Menu List -->
+<div id="menuList"></div>
+
+<script src="admin-menu.js"></script>
+
+</body>
+</html>
